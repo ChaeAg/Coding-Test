@@ -1,26 +1,19 @@
-import java.util.*;
-
 class Solution {
     int solution(int[][] land) {
-        int[][] dp = new int[land.length][4];
+        int N = land.length;
+        int[][] dp = new int[N][4];
         dp[0] = land[0];
-        
-        for(int i=1; i<land.length; i++) {
-            for(int j=0; j<4; j++) {
-                dp[i][j] = land[i][j];
-                int max = 0;
-                
-                for(int k=0; k<4; k++) {
-                    if(k == j) continue;
-                    max = max > dp[i-1][k] ? max : dp[i-1][k];
-                }
-                
-                dp[i][j] += max;
+        for(int i=1; i<N; i++) {
+            for(int c=0; c<4; c++) {
+                dp[i][c] = land[i][c] 
+                    + Math.max(dp[i-1][(c+1)%4], 
+                               Math.max(dp[i-1][(c+2)%4], 
+                                        dp[i-1][(c+3)%4]));
             }
         }
-        
-        return Arrays.stream(dp[land.length-1])
-            .max()
-            .getAsInt();
+        return Math.max(dp[N-1][0], 
+                        Math.max(dp[N-1][1], 
+                                 Math.max(dp[N-1][2], 
+                                          dp[N-1][3])));
     }
 }
