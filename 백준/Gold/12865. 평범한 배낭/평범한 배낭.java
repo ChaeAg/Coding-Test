@@ -1,48 +1,40 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.StringTokenizer;
-
+import java.io.*;
+import java.util.*;
 public class Main {
+    static int N; // 물품 수
+    static int K; // 들 수 있는 최대 무게
+    static int[][] arr;
+    static int[][] memo;
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
-
-        int N = Integer.parseInt(st.nextToken());
-        int K = Integer.parseInt(st.nextToken());
-
-        int[] weights = new int[N + 1];
-        int[] values = new int[N + 1];
-
-        for (int i = 1; i <= N; i++) {
-            st = new StringTokenizer(br.readLine());
-            weights[i] = Integer.parseInt(st.nextToken());
-            values[i] = Integer.parseInt(st.nextToken());
+        String[] input = br.readLine().split(" ");
+        N = Integer.parseInt(input[0]);
+        K = Integer.parseInt(input[1]);
+        arr = new int[N][2];
+        for (int i = 0; i < N; i++) {
+            String[] ex = br.readLine().split(" ");
+            arr[i][0] = Integer.parseInt(ex[0]);
+            arr[i][1] = Integer.parseInt(ex[1]);
         }
-
-        int[][] dp = new int[N + 1][K + 1];
-
-        for (int weight = 1; weight <= K; weight++) {
-            for (int idx = 1; idx <= N; idx++) {
-
-                dp[idx][weight] = dp[idx - 1][weight];
-
-                if (weights[idx] <= weight && values[idx] > dp[idx][weight]) {
-                    dp[idx][weight] = values[idx];
-                }
-
-                int needWeight = weight - weights[idx];
-
-                if (needWeight > 0) {
-
-                    if (values[idx] + dp[idx - 1][needWeight] > dp[idx][weight]) {
-                        dp[idx][weight] = values[idx] + dp[idx - 1][needWeight];
-                    }
-
-                }
-            }
+        memo = new int[N][K + 1];
+        for (int[] a : memo) {
+            Arrays.fill(a, -1);
         }
+        System.out.println(getMax(0, 0));
+    }
 
-        System.out.print(dp[N][K]);
+    public static int getMax(int nowWeight, int bagIdx) {
+        if (bagIdx >= N) {
+            return 0;
+        }
+        if (memo[bagIdx][nowWeight] != -1) {
+            return memo[bagIdx][nowWeight];
+        }
+        int best = getMax(nowWeight, bagIdx + 1); // 안 넣는 경우
+        if (nowWeight + arr[bagIdx][0] <= K) {
+            best = Math.max(best,
+                arr[bagIdx][1] + getMax(nowWeight + arr[bagIdx][0], bagIdx + 1));   // 넣는 경우
+        }
+        return memo[bagIdx][nowWeight] = best;
     }
 }
